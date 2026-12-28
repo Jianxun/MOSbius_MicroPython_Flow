@@ -1,0 +1,10 @@
+# Runs in each new Orca worktree. Checks the V2 register maps and the reference bitstream.
+scripts:
+  setup: |
+    python3 V2/tools/validate_register_equations.py &&
+    python3 V2/tools/validate_sizing_equations.py &&
+    out="$(mktemp)" &&
+    python3 V2/tools/bitstream_generator.py V2/tools/config_ref.json "$out" --order asc &&
+    grep -q "$(shasum -a 256 "$out" | cut -d' ' -f1)" V2/tools/README.md &&
+    echo "reference bitstream ok"
+setupAgentStartupPolicy: wait-for-setup
