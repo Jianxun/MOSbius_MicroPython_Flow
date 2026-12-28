@@ -39,4 +39,5 @@ When `main.py` runs:
 
 - The runtime validates config and fails fast on invalid buses/pins/sizing.
 - On desktop Python, `main.py` generates the bitstream but skips GPIO programming.
+- V2 inverter pins are named `DINV1_L_INP`, `DINV1_L_INN`, `DINV1_L_OUT` and so on, with the side (`L` or `R`) before the terminal. Configs using the earlier form, such as `DINV1_INP_L`, fail with `unknown terminal` and need to be updated.
 - Optional loader for prebuilt bitstreams lives in `V2/tools/bitstream_loader.py` (host/tool helper, not runtime).
