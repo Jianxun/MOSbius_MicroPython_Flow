@@ -29,5 +29,5 @@ Give the generator an output path. Without one it overwrites the tracked `V2/too
 
 ## Related projects
 
-- [MOSbius_LTspice_Library_v2](https://github.com/Jianxun/MOSbius_LTspice_Library_v2): LTspice symbols, and a converter from netlists to V2 configurations. It carries its own copy of the V2 runtime, which also accepts names with a `#` suffix, such as `VDD#1`. The runtime here doesn't.
+- [MOSbius_LTspice_Library_v2](https://github.com/Jianxun/MOSbius_LTspice_Library_v2): LTspice symbols, and a converter from netlists to V2 configurations. It carries its own copy of the V2 runtime. Keep changes to `V2/lib/` in step with it.
 - [MOSbiusV2Tools](https://github.com/peterkinget/MOSbiusV2Tools): SPICE subcircuits for simulating a V2 configuration.
