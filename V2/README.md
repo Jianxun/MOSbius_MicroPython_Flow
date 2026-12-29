@@ -38,5 +38,6 @@ When `main.py` runs:
 ## Notes
 
 - The runtime validates config and fails fast on invalid buses/pins/sizing.
+- Anything after `#` in a bus or pin name is ignored, so labels from the LTspice netlist converter, such as `RBUS1#vtune` and `VDD#1`, are accepted.
 - On desktop Python, `main.py` generates the bitstream but skips GPIO programming.
 - Optional loader for prebuilt bitstreams lives in `V2/tools/bitstream_loader.py` (host/tool helper, not runtime).

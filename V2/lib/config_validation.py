@@ -3,10 +3,27 @@ import register_map_equations as reg_eq
 VALID_SBUS_MODES = ("ON", "OFF", "PHI1", "PHI2")
 
 
+def _canonical_terminal_name(value):
+    if not isinstance(value, str):
+        raise ValueError("terminal must be string")
+    base = value.split("#", 1)[0].strip()
+    if not base:
+        raise ValueError("terminal '{}' is empty before '#'".format(value))
+    return base
+
+
+def _canonical_bus_name(value):
+    if not isinstance(value, str):
+        raise ValueError("bus must be string")
+    return value.split("#", 1)[0].strip()
+
+
 def _parse_terminal_and_mode(value):
+    value = str(value).strip()
     if "@" not in value:
-        return value, None, False
+        return _canonical_terminal_name(value), None, False
     terminal, mode = value.rsplit("@", 1)
+    terminal = _canonical_terminal_name(terminal)
     mode = mode.strip().upper()
     if mode not in VALID_SBUS_MODES:
         raise ValueError("SBUS: unknown suffix '{}' in '{}'".format(mode, value))
@@ -69,11 +86,10 @@ def validate_and_normalize_config(config, pin_to_sw_matrix):
         raise ValueError("sizes must be a JSON object")
 
     normalized_connections = {}
-    for bus, entries in raw_connections.items():
-        if not isinstance(bus, str):
-            raise ValueError("connections keys must be strings")
+    for bus_raw, entries in raw_connections.items():
+        bus = _canonical_bus_name(bus_raw)
         if not isinstance(entries, list):
-            raise ValueError("connections.{} must be a list".format(bus))
+            raise ValueError("connections.{} must be a list".format(bus_raw))
 
         if bus.startswith("RBUS"):
             if bus not in ("RBUS1", "RBUS2", "RBUS3", "RBUS4", "RBUS5", "RBUS6", "RBUS7", "RBUS8"):
@@ -82,9 +98,10 @@ def validate_and_normalize_config(config, pin_to_sw_matrix):
             for i, terminal in enumerate(entries):
                 if not isinstance(terminal, str):
                     raise ValueError("connections.{}[{}] must be string terminal".format(bus, i))
-                if terminal not in pin_to_sw_matrix:
+                canonical = _canonical_terminal_name(terminal)
+                if canonical not in pin_to_sw_matrix:
                     raise ValueError("connections.{}[{}] unknown terminal '{}'".format(bus, i, terminal))
-                pin_list.append(terminal)
+                pin_list.append(canonical)
             normalized_connections[bus] = pin_list
             continue
 

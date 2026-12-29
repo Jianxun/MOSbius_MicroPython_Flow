@@ -3,6 +3,15 @@ import register_map_equations as reg_eq
 EXPECTED_BITS = 2008
 
 
+def _terminal_key(value):
+    if not isinstance(value, str):
+        raise ValueError("terminal must be string")
+    base = value.split("#", 1)[0].strip()
+    if not base:
+        raise ValueError("invalid terminal '{}'".format(value))
+    return base
+
+
 def _sbus_mode_to_pair(mode):
     mode = (mode or "OFF").upper()
     if mode == "ON":
@@ -40,17 +49,19 @@ def build_bitstream(connections, sizes, pin_to_sw_matrix, track_sources=False):
     for bus, entries in connections.items():
         if bus.startswith("RBUS"):
             for terminal in entries:
-                sw_pin = pin_to_sw_matrix[terminal]
+                terminal_key = _terminal_key(terminal)
+                sw_pin = pin_to_sw_matrix[terminal_key]
                 register = reg_eq.rbus_register(sw_pin, bus)
-                _set_bit(bitstream, register, 1, "RBUS {} {}".format(bus, terminal), set_sources)
+                _set_bit(bitstream, register, 1, "RBUS {} {}".format(bus, terminal_key), set_sources)
             continue
 
         if bus.startswith("SBUS"):
             has_suffix = bus[-1:] in ("a", "b")
             for entry in entries:
                 terminal = entry["terminal"]
+                terminal_key = _terminal_key(terminal)
                 connection = entry["connection"]
-                sw_pin = pin_to_sw_matrix[terminal]
+                sw_pin = pin_to_sw_matrix[terminal_key]
 
                 if has_suffix:
                     register = reg_eq.sbus_register(sw_pin, bus)
@@ -60,7 +71,7 @@ def build_bitstream(connections, sizes, pin_to_sw_matrix, track_sources=False):
                         bitstream,
                         register,
                         value,
-                        "SBUS {} {} {}".format(bus, terminal, connection),
+                        "SBUS {} {} {}".format(bus, terminal_key, connection),
                         set_sources,
                     )
                     continue
@@ -72,14 +83,14 @@ def build_bitstream(connections, sizes, pin_to_sw_matrix, track_sources=False):
                     bitstream,
                     reg_a,
                     a,
-                    "SBUS {}a {} {}".format(bus, terminal, connection),
+                    "SBUS {}a {} {}".format(bus, terminal_key, connection),
                     set_sources,
                 )
                 _set_bit(
                     bitstream,
                     reg_b,
                     b,
-                    "SBUS {}b {} {}".format(bus, terminal, connection),
+                    "SBUS {}b {} {}".format(bus, terminal_key, connection),
                     set_sources,
                 )
             continue
